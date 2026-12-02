@@ -41,6 +41,44 @@ AHP menggunakan lima kriteria utama dan 17 subkriteria. Bobot global setiap subk
 
 TOPSIS menormalisasi indikator, menerapkan bobot global AHP, lalu menghitung kedekatan setiap alternatif terhadap solusi ideal sesuai arah urgensi intervensi. Skor yang lebih tinggi menunjukkan prioritas relatif yang lebih tinggi. Skor dan peringkat dihitung ulang ketika kondisi, bobot, atau cakupan alternatif berubah. Pencarian dan pilihan Top-N mengatur tampilan hasil.
 
+## Struktur File
+
+```text
+.
+├── data/source/
+│   ├── jatinangor_boundary.geojson  # Batas wilayah Jatinangor dari BIG
+│   └── jatinangor_roads.geojson     # Geometri jalan dari OpenStreetMap
+├── public/data/
+│   └── study.json                  # Dataset segmen dan indikator yang dimuat aplikasi
+├── scripts/
+│   └── prepare_data.py             # Pembentukan segmen dan pembangkitan indikator sintetis
+├── src/
+│   ├── components/
+│   │   ├── StudyMap.tsx            # Peta, pemilihan segmen, dan warna prioritas
+│   │   ├── SegmentEditor.tsx       # Formulir kondisi dan kelayakan segmen
+│   │   └── WeightEditor.tsx        # Formulir perbandingan AHP dan pratinjau bobot
+│   ├── model/
+│   │   ├── criteria.ts            # Definisi indikator, satuan, dan arah urgensi
+│   │   ├── decision.ts            # Perhitungan AHP, bobot global, dan TOPSIS
+│   │   └── study.ts               # Tipe data, kelayakan, validasi skenario, dan impor CSV
+│   ├── App.tsx                    # Halaman utama, skenario, dan penghubung antarkomponen
+│   ├── main.tsx                   # Memuat dataset dan menjalankan aplikasi React
+│   ├── style.css                  # Tampilan dan tata letak responsif
+│   └── env.d.ts                   # Deklarasi tipe lingkungan Vite
+├── tests/
+│   └── model.test.mjs             # Pengujian numerik dan validasi data skenario
+├── index.html                     # Dokumen HTML awal aplikasi
+├── package.json                   # Dependensi dan perintah pengembangan
+├── package-lock.json              # Versi dependensi untuk instalasi yang konsisten
+├── tsconfig.json                  # Konfigurasi pemeriksaan TypeScript
+├── .gitignore                     # Daftar berkas yang diabaikan Git
+└── README.md                      # Dokumentasi aplikasi
+```
+
+Alur data dimulai dari geometri pada `data/source/`, diproses oleh `scripts/prepare_data.py`, lalu disimpan ke `public/data/study.json`. Aplikasi memuat dataset tersebut melalui `src/main.tsx`. Perubahan kondisi dan bobot dikelola oleh `src/App.tsx`, dihitung melalui `src/model/decision.ts`, dan ditampilkan pada peta serta daftar peringkat.
+
+Folder `node_modules/` terbentuk saat instalasi dependensi, sedangkan `dist/` terbentuk saat build produksi. Keduanya diabaikan oleh Git.
+
 ## Menjalankan Aplikasi
 
 Gunakan Node.js 22.19 atau lebih baru. Jalankan perintah berikut dari direktori utama repositori.
