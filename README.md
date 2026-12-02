@@ -41,6 +41,21 @@ AHP menggunakan lima kriteria utama dan 17 subkriteria. Bobot global setiap subk
 
 TOPSIS menormalisasi indikator, menerapkan bobot global AHP, lalu menghitung kedekatan setiap alternatif terhadap solusi ideal sesuai arah urgensi intervensi. Skor yang lebih tinggi menunjukkan prioritas relatif yang lebih tinggi. Skor dan peringkat dihitung ulang ketika kondisi, bobot, atau cakupan alternatif berubah. Pencarian dan pilihan Top-N mengatur tampilan hasil.
 
+## Keterbatasan dan Asumsi
+
+- **Data sintetis.** Indikator kondisi, hubungan dengan generator perjalanan, dan penilaian AHP awal dibangkitkan, bukan hasil pengukuran. Hasil peringkat adalah simulasi dan belum dapat dipakai sebagai rekomendasi intervensi tanpa data lapangan dan penilaian pemangku kepentingan.
+- **Pengaruh kelas jalan.** Pembangkit data memberi nilai lalu lintas dan arus pedestrian lebih tinggi pada jalan arteri (trunk, primary, secondary). Pada data awal, peringkat teratas didominasi jalan arteri karena rancangan data, bukan karena temuan empiris.
+- **Bobot awal.** Hanya kriteria utama Paparan lalu lintas yang diberi nilai dua kali kriteria lain. Seluruh subkriteria dalam satu kelompok dibandingkan setara, sehingga bobot global subkriteria bergantung pada jumlah subkriteria dalam kelompoknya.
+- **Segmentasi.** Jalan bernama dipotong pada setiap persimpangan sehingga ada segmen yang sangat pendek (pada data awal 149 dari 645 segmen lolos berukuran di bawah 20 m). Panjang segmen tidak ikut dalam perhitungan skor.
+- **Skor relatif.** Skor TOPSIS bergantung pada himpunan alternatif yang dinilai, sehingga mengubah cakupan analisis dapat menggeser peringkat. Skor tidak menyatakan jenis intervensi, biaya, atau panjang yang perlu ditangani.
+- **Arah urgensi.** Arah setiap indikator ditetapkan di `src/model/criteria.ts` dan perlu ditinjau bersama pemangku kepentingan sebelum penerapan empiris.
+- **Ambang konsistensi.** Aplikasi memakai CR < 0,10 untuk semua ukuran matriks. Saaty menyarankan ambang lebih ketat untuk matriks kecil (0,05 untuk n = 3 dan 0,08 untuk n = 4).
+
+## Rujukan Metode
+
+- Saaty, T. L. (1980). *The Analytic Hierarchy Process*. McGraw-Hill. Dasar AHP, skala 1–9, rasio konsistensi, dan indeks acak (RI).
+- Hwang, C. L., & Yoon, K. (1981). *Multiple Attribute Decision Making: Methods and Applications*. Springer. Dasar TOPSIS.
+
 ## Struktur File
 
 ```text

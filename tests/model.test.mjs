@@ -39,6 +39,105 @@ test("AHP reproduces a consistent ratio matrix and flags a contradictory cycle",
     1,
   );
 });
+// Reference values come from numpy.linalg.eig, computed independently of the app.
+test("AHP matches independent eigenvector results for n = 3, 4 and 5 (RI 0.58, 0.90, 1.12)", () => {
+  const references = [
+    {
+      matrix: [
+        [1, 3, 5],
+        [1 / 3, 1, 3],
+        [1 / 5, 1 / 3, 1],
+      ],
+      weights: [0.636986, 0.258285, 0.104729],
+      cr: 0.033199,
+    },
+    {
+      matrix: [
+        [1, 3, 5, 7],
+        [1 / 3, 1, 3, 5],
+        [1 / 5, 1 / 3, 1, 3],
+        [1 / 7, 1 / 5, 1 / 3, 1],
+      ],
+      weights: [0.565009, 0.262201, 0.117504, 0.055285],
+      cr: 0.043327,
+    },
+    {
+      matrix: [
+        [1, 2, 3, 4, 5],
+        [1 / 2, 1, 2, 3, 4],
+        [1 / 3, 1 / 2, 1, 2, 3],
+        [1 / 4, 1 / 3, 1 / 2, 1, 2],
+        [1 / 5, 1 / 4, 1 / 3, 1 / 2, 1],
+      ],
+      weights: [0.418539, 0.262518, 0.159923, 0.097254, 0.061767],
+      cr: 0.015196,
+    },
+  ];
+  for (const { matrix, weights, cr } of references) {
+    const result = ahp(matrix);
+    weights.forEach((w, i) => assert.ok(Math.abs(result.weights[i] - w) < 1e-5));
+    assert.ok(Math.abs(result.cr - cr) < 1e-5);
+  }
+});
+test("scenario validation rejects inconsistent, non-reciprocal and non-Saaty AHP judgments", () => {
+  const withMatrix = (change) => {
+    const scenario = structuredClone(baseline(study));
+    change(scenario.matrices[1]);
+    return scenario;
+  };
+  assert.doesNotThrow(() => validateScenario(withMatrix(() => {}), study));
+  // A contradictory cycle on Saaty's scale has CR above 0.10.
+  const cycle = [
+    [1, 9, 1 / 9],
+    [1 / 9, 1, 9],
+    [9, 1 / 9, 1],
+  ];
+  assert.throws(
+    () =>
+      validateScenario(
+        withMatrix((m) => cycle.forEach((row, i) => (m[i] = row.slice()))),
+        study,
+      ),
+    /Rasio konsistensi/,
+  );
+  // 3 above the diagonal without 1/3 below it.
+  assert.throws(
+    () => validateScenario(withMatrix((m) => (m[0][1] = 3)), study),
+    /resiprokal/,
+  );
+  // 2.5 and 0.4 are reciprocal but not on the Saaty scale.
+  assert.throws(
+    () =>
+      validateScenario(
+        withMatrix((m) => {
+          m[0][1] = 2.5;
+          m[1][0] = 0.4;
+        }),
+        study,
+      ),
+    /resiprokal/,
+  );
+});
+test("TOPSIS on the dataset gives bounded, sorted scores and competition ranks consistent with D+ and D-", () => {
+  const rows = study.segments
+    .filter(eligible)
+    .map((s) => ({ id: s.id, values: s.values }));
+  const weights = globalWeights(initialJudgments());
+  assert.ok(weights.every((w) => w > 0));
+  close(weights.reduce((a, b) => a + b), 1);
+  const results = topsis(rows, weights);
+  assert.equal(results.length, rows.length);
+  assert.equal(new Set(results.map((r) => r.id)).size, rows.length);
+  results.forEach((r, i) => {
+    assert.ok(r.score >= 0 && r.score <= 1);
+    close(r.score, r.negative / (r.positive + r.negative));
+    if (i) assert.ok(results[i - 1].score >= r.score);
+    assert.equal(
+      r.rank,
+      1 + results.filter((x) => x.score - r.score > 1e-12).length,
+    );
+  });
+});
 test("TOPSIS matches hand calculation including opposing benefit and cost", () => {
   const values = (n) => criteria.map(() => n);
   const a = values(0),
