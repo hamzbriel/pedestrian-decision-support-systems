@@ -1,6 +1,6 @@
-# Lintas — DSS Prioritas Pedestrian Jatinangor
+# PeDSStriaN — DSS Prioritas Pedestrian Jatinangor
 
-Lintas adalah aplikasi web untuk menentukan prioritas intervensi infrastruktur pedestrian pada segmen jalan di Kecamatan Jatinangor, Kabupaten Sumedang. Aplikasi menggunakan Analytic Hierarchy Process (AHP) untuk pembobotan kriteria dan Technique for Order Preference by Similarity to Ideal Solution (TOPSIS) untuk menghasilkan skor dan peringkat prioritas.
+PeDSStriaN adalah aplikasi web untuk menentukan prioritas intervensi infrastruktur pedestrian pada segmen jalan di Kecamatan Jatinangor, Kabupaten Sumedang. Aplikasi menggunakan Analytic Hierarchy Process (AHP) untuk pembobotan kriteria dan Technique for Order Preference by Similarity to Ideal Solution (TOPSIS) untuk menghasilkan skor dan peringkat prioritas.
 
 Perhitungan berjalan di browser menggunakan React dan TypeScript. Peta interaktif menggunakan Leaflet dengan geometri jalan OpenStreetMap (OSM) dan batas wilayah Badan Informasi Geospasial (BIG).
 

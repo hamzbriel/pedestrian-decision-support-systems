@@ -123,7 +123,7 @@ export default function App({ study }: { study: Study }) {
           <b className="logo" aria-hidden="true">
             ≋
           </b>{" "}
-          Lintas
+          PeDSStriaN
         </div>
         <nav>
           {tabs.map((t) => (
